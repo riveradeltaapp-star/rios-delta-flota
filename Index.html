@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Riveras del Delta C.A.</title>
+  <style>
+    :root {
+      --primary: #E85D04;
+      --dark: #022326;
+      --bg: #F4F6F6;
+      --card: #FFFFFF;
+      --text: #1A2B2C;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 24px; }
+
+    header {
+      background: var(--dark); color: #fff; padding: 12px 18px; border-bottom: 4px solid var(--primary);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .logo-slot {
+      height: 48px; min-width: 76px; background: #FFFFFF; border-radius: 8px;
+      padding: 4px 10px; display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--primary);
+    }
+    .logo-slot img { max-height: 38px; max-width: 132px; object-fit: contain; display: none; }
+    .logo-fallback { font-weight: 900; font-size: 0.95rem; color: var(--primary); letter-spacing: 0.5px; }
+    .brand { display: flex; flex-direction: column; }
+    .brand strong { font-size: 1.08rem; color: #fff; }
+    .brand span { font-size: 0.7rem; color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .header-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-live {
+      background: rgba(232, 93, 4, 0.2); border: 1px solid var(--primary); color: #fff;
+      font-size: 0.7rem; padding: 5px 10px; border-radius: 99px; font-weight: 600; white-space: nowrap;
+    }
+
+    .side-deco { display: none; pointer-events: none; user-select: none; }
+    @media (min-width: 1024px) {
+      .side-deco {
+        display: block; position: fixed; top: 72px; bottom: 0;
+        width: min(20vw, 250px); background-size: cover; background-position: center;
+        opacity: 0.13; z-index: 0;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+        mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+      }
+      .side-deco.left  { left: 0; }
+      .side-deco.right { right: 0; }
+      .container, footer { position: relative; z-index: 1; }
+    }
+
+    .container { max-width: 640px; margin: 14px auto; padding: 0 14px; }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi {
+      background: var(--card); border-radius: 10px; padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(2, 35, 38, 0.06); border-left: 4px solid var(--dark);
+    }
+    .kpi.ruta { border-left-color: var(--primary); }
+    .kpi small { display: block; font-size: 0.72rem; text-transform: uppercase; color: #5C6B6C; font-weight: 700; }
+    .kpi strong { font-size: 1.45rem; color: var(--dark); }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 12px 8px; border: 2px solid var(--dark); border-radius: 10px;
+      background: #fff; color: var(--dark); font-weight: 800; font-size: 0.85rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--dark); color: #fff; }
+
+    .card {
+      background: var(--card); border-radius: 12px; padding: 18px;
+      box-shadow: 0 2px 10px rgba(2, 35, 38, 0.08); margin-bottom: 14px; border-top: 3px solid var(--dark);
+    }
+    .card h2 { margin: 0 0 14px 0; font-size: 0.95rem; color: var(--dark); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--dark); margin-bottom: 5px; margin-top: 12px; }
+    label:first-of-type { margin-top: 0; }
+    select, input, textarea {
+      width: 100%; padding: 12px; border: 1.5px solid #CBD5D6; border-radius: 8px;
+      font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .hidden { display: none; }
+
+    .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .toggle-btn {
+      padding: 12px; border: 2px solid #CBD5D6; border-radius: 8px; background: #fff;
+      color: var(--dark); font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: center;
+    }
+    .toggle-btn.active { background: var(--dark); border-color: var(--dark); color: #fff; }
+
+    .gps-box {
+      background: #EAF0F0; border-left: 4px solid var(--dark); padding: 10px 12px;
+      border-radius: 6px; font-size: 0.82rem; margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    .media-box {
+      background: #F9FBFB; border: 1.5px dashed #9EB0B2; border-radius: 10px;
+      padding: 12px; margin-top: 12px;
+    }
+    .media-preview {
+      margin-top: 8px; font-size: 0.78rem; color: var(--dark);
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .media-chip { background: #EAF0F0; border-radius: 6px; padding: 4px 8px; font-weight: 600; }
+
+    .btn-submit {
+      width: 100%; padding: 15px; background: var(--primary); color: #fff; border: none;
+      border-radius: 10px; font-size: 1rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.8px; cursor: pointer; margin-top: 10px;
+      box-shadow: 0 4px 12px rgba(232, 93, 4, 0.35);
+    }
+    .btn-submit:disabled { background: #9CA8A9; box-shadow: none; }
+
+    .activo-item {
+      border: 1px solid #DCE4E5; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .activo-item:hover { border-color: var(--primary); }
+    .activo-meta small { color: #5C6B6C; display: block; font-size: 0.78rem; }
+
+    .report-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 10px; table-layout: fixed; word-wrap: break-word; }
+    .report-table th, .report-table td { border: 1px solid #DCE4E5; padding: 5px; text-align: left; vertical-align: top; }
+    .report-table th { background: var(--dark); color: #fff; }
+
+    .monto-box {
+      background: #F4F6F6; border: 1px solid #CBD5D6; border-radius: 8px;
+      padding: 10px 12px; margin-top: 10px; font-size: 0.84rem; line-height: 1.5;
+    }
+    .report-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .btn-print-inline {
+      border: none; background: var(--dark); color: #fff; padding: 7px 12px;
+      border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-delete-row {
+      border: none; background: #9B1C1C; color: #fff; padding: 4px 8px;
+      border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+
+    .toast {
+      display: none; background: var(--dark); color: #fff; padding: 14px;
+      border-radius: 10px; border-left: 5px solid var(--primary); margin-bottom: 14px; font-size: 0.9rem;
+    }
+
+    footer {
+      max-width: 640px; margin: 24px auto 0; padding: 14px 18px;
+      background: var(--dark); color: #D8E2E3; border-top: 3px solid var(--primary);
+      border-radius: 10px; font-size: 0.78rem; line-height: 1.5; text-align: center;
+    }
+    footer strong { color: #FFFFFF; }
+    footer span { color: var(--primary); font-weight: 700; }
+
+    @page { size: landscape; margin: 10mm; }
+    @media print {
+      header, .side-deco, .kpi-grid, .tabs, #toast, .no-print, footer { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .container { max-width: 100%; width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #CBD5D6; padding: 12px; }
+      .report-table { font-size: 0.68rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-wrap">
+    <div class="logo-slot">
+      <img id="logoImg" alt="Logo Riveras del Delta">
+      <span id="logoFallback" class="logo-fallback">RD</span>
+    </div>
+    <div class="brand">
+      <strong>RIVERAS DEL DELTA C.A.</strong>
+      <span>Control de Flota & ONG</span>
+    </div>
+  </div>
+  <div class="header-badges">
+    <div class="badge-live" id="visorTasa" onclick="editarTasaManual()" style="cursor:pointer;" title="Tocar para actualizar tasa BCV manualmente">💵 BCV: cargando...</div>
+    <div class="badge-live">● STARLINK LIVE</div>
+  </div>
+</header>
+
+<div id="decoLeft" class="side-deco left" aria-hidden="true"></div>
+<div id="decoRight" class="side-deco right" aria-hidden="true"></div>
+
+<div class="container">
+  <div class="kpi-grid">
+    <div class="kpi ruta">
+      <small>En Ruta</small>
+      <strong id="kpiEnRuta">0</strong>
+    </div>
+    <div class="kpi">
+      <small>Cerrados / Auditados</small>
+      <strong id="kpiCerrados">0</strong>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabZarpe" onclick="cambiarTab('ZARPE')">1. Zarpe</button>
+    <button type="button" class="tab-btn" id="tabCierre" onclick="cambiarTab('CIERRE')">2. Cerrar</button>
+    <button type="button" class="tab-btn" id="tabReporte" onclick="cambiarTab('REPORTE')">3. Reportes ONG</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="vistaZarpe">
+    <form id="viajeForm">
+      <div class="card">
+        <h2>1. Organización y Modalidad</h2>
+        <label for="ong">Organización (ONG)</label>
+        <select id="ong" required onchange="toggleONGExtra()">
+          <option value="">Cargando ONG...</option>
+        </select>
+
+        <div id="ongExtraWrap" class="hidden">
+          <label for="ongOtra">Nombre de la nueva ONG (se guardará en el catálogo)</label>
+          <input type="text" id="ongOtra" placeholder="Ej: Cruz Roja / Cáritas / ACNUR">
+        </div>
+
+        <label>Tipo de Transporte</label>
+        <div class="toggle-group">
+          <div class="toggle-btn active" id="btnFluvial" onclick="setModalidad('FLUVIAL')">🚤 FLUVIAL</div>
+          <div class="toggle-btn" id="btnTerrestre" onclick="setModalidad('TERRESTRE')">🚙 TERRESTRE</div>
+        </div>
+        <input type="hidden" id="modalidad" value="FLUVIAL">
+      </div>
+
+      <div class="card">
+        <h2 id="bloque2Titulo">2. Datos Fluviales (Lancha, Matrícula y Logista)</h2>
+        <div id="fluvialFields">
+          <label for="nombreLancha">Nombre de la Lancha</label>
+          <input type="text" id="nombreLancha" list="listaLanchas" placeholder="Ej: Lancha RD-01">
+          <datalist id="listaLanchas"></datalist>
+
+          <label for="matriculaLancha">Matrícula de la Lancha</label>
+          <input type="text" id="matriculaLancha" placeholder="Ej: AJZL-001" oninput="this.value = this.value.toUpperCase()">
+
+          <label for="nombreLogista">Nombre del Logista</label>
+          <input type="text" id="nombreLogista" placeholder="Ej: Carlos Pérez">
+
+          <label for="cedulaLogista">Número de Cédula</label>
+          <input type="text" id="cedulaLogista" placeholder="Ej: V-14.000.001">
+
+          <label for="telefonoFluvial">Número de Teléfono</label>
+          <input type="tel" id="telefonoFluvial" placeholder="Ej: 0414-0000000">
+        </div>
+
+        <div id="terrestreFields" class="hidden">
+          <label for="choferTerrestre">Nombre del Chofer</label>
+          <input type="text" id="choferTerrestre" placeholder="Ej: José Gómez">
+
+          <label for="modeloVehiculo">Modelo de Vehículo</label>
+          <input type="text" id="modeloVehiculo" list="listaVehiculos" placeholder="Ej: Toyota Hilux 4x4">
+          <datalist id="listaVehiculos"></datalist>
+
+          <label for="placaVehiculo">Placa del Vehículo (Venezuela)</label>
+          <input type="text" id="placaVehiculo" placeholder="Ej: AB123CD o ABC-12D" oninput="this.value = this.value.toUpperCase()">
+
+          <label for="telefonoTerrestre">Número de Teléfono del Chofer</label>
+          <input type="tel" id="telefonoTerrestre" placeholder="Ej: 0414-0000000">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Ruta, GPS y Evidencias (Drive)</h2>
+        <label for="origen">Punto de Salida (Origen)</label>
+        <input type="text" id="origen" required placeholder="Ej: Tucupita (Muelle)">
+
+        <label for="destino">Destino (Hacia dónde viajó)</label>
+        <input type="text" id="destino" required placeholder="Ej: Pedernales / Guayo">
+
+        <label for="paxCarga">Pasajeros / Carga</label>
+        <input type="text" id="paxCarga" required placeholder="Ej: 4 pax + 2 cajas insumos">
+
+        <label for="novedad">Observación / Novedad (Opcional)</label>
+        <textarea id="novedad" rows="2" placeholder="Sin novedad"></textarea>
+
+        <div class="gps-box">
+          <span id="gpsTexto">📍 Obteniendo coordenadas GPS...</span>
+          <button type="button" onclick="capturarGPS('gps')" style="border:none;background:var(--dark);color:#fff;padding:6px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;">Actualizar</button>
+        </div>
+        <input type="hidden" id="gps" value="">
+
+        <div class="media-box">
+          <label for="evidSalida">Fotos o Video Corto de Salida / Novedad (Máx. 20 MB por video)</label>
+          <input type="file" id="evidSalida" accept="image/*,video/*" capture="environment" multiple onchange="prepararEvidencias('salida')">
+          <div id="previewSalida" class="media-preview"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Cotización y Conversión BCV</h2>
+        <label for="montoUsd">Monto Acordado del Viaje (USD)</label>
+        <input type="number" id="montoUsd" step="0.01" min="0" placeholder="Ej: 500.00" oninput="recalcularMontos()">
+
+        <div class="monto-box">
+          <div>Tasa BCV aplicada: <b id="lblTasaBcv">0.0000</b> Bs/USD <small id="lblFuenteTasa"></small></div>
+          <div style="color:var(--primary); font-size:0.98rem; margin-top:4px;"><b>TOTAL EN BOLÍVARES: <span id="lblTotalBs">0,00 Bs</span></b></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnEnviar">Registrar Zarpe / Salida</button>
+    </form>
+  </div>
+
+  <div id="vistaCierre" class="hidden">
+    <div class="card">
+      <h2>Viajes En Ruta (Toque para seleccionar)</h2>
+      <div id="listaActivos">Cargando viajes activos...</div>
+    </div>
+
+    <form id="cierreForm" class="card">
+      <h2>Confirmar Llegada y Cierre</h2>
+      <label for="folioCierre">Folio del Viaje</label>
+      <input type="text" id="folioCierre" required placeholder="Ej: RD-2026-0001" oninput="this.value = this.value.toUpperCase()">
+
+      <label for="estadoCierre">Estado de Cierre</label>
+      <select id="estadoCierre">
+        <option value="COMPLETADO">COMPLETADO (Sin novedad)</option>
+        <option value="INCIDENCIA">INCIDENCIA (Retraso / Novedad)</option>
+      </select>
+
+      <label for="obsCierre">Observación de Llegada (Opcional)</label>
+      <textarea id="obsCierre" rows="2" placeholder="Ej: Entrega conforme en destino"></textarea>
+
+      <div class="gps-box">
+        <span id="gpsCierreTexto">📍 Obteniendo GPS de llegada...</span>
+        <button type="button" onclick="capturarGPS('gpsCierre')" style="border:none;background:var(--dark);color:#fff;padding:6px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer;">Actualizar</button>
+      </div>
+      <input type="hidden" id="gpsCierre" value="">
+
+      <div class="media-box">
+        <label for="evidCierre">Fotos o Video Corto de Llegada / Novedad (Máx. 20 MB por video)</label>
+        <input type="file" id="evidCierre" accept="image/*,video/*" capture="environment" multiple onchange="prepararEvidencias('cierre')">
+        <div id="previewCierre" class="media-preview"></div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnCerrar">Confirmar Llegada / Cerrar Folio</button>
+    </form>
+  </div>
+
+  <div id="vistaReporte" class="hidden">
+    <div class="card">
+      <h2>Consolidado por ONG (Auditoría)</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label for="filtroMes">Mes</label>
+          <input type="month" id="filtroMes">
+        </div>
+        <div>
+          <label for="filtroOng">Organización</label>
+          <select id="filtroOng">
+            <option value="TODAS">TODAS</option>
+          </select>
+        </div>
+      </div>
+      <div class="no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+        <button type="button" class="btn-submit" style="margin-top:0;" onclick="cargarReporte()">Generar Reporte</button>
+        <button type="button" class="tab-btn active" onclick="window.print()">Exportar / Imprimir PDF</button>
+      </div>
+    </div>
+
+    <div class="card" id="areaReporte">
+      <div class="report-head">
+        <strong style="color:var(--dark);">RIVERAS DEL DELTA C.A. — CONSTANCIA DE SERVICIOS</strong>
+        <button type="button" class="btn-print-inline no-print" onclick="window.print()">🖨️ Imprimir Constancia</button>
+      </div>
+      <div id="fechaEmisionReporte" style="margin-top:4px;font-size:0.78rem;color:#5C6B6C;"></div>
+      <div id="resumenReporte" style="margin-top:8px;font-size:0.84rem;color:#5C6B6C;">Seleccione mes y ONG para consultar.</div>
+      <div style="overflow-x:auto;">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th style="width:10%;">Folio / Fecha</th>
+              <th style="width:11%;">ONG / Mod.</th>
+              <th style="width:14%;">Unidad / Mat. / Placa</th>
+              <th style="width:15%;">Responsable / CI / Tel</th>
+              <th style="width:16%;">Origen → Destino</th>
+              <th style="width:11%;">Monto USD</th>
+              <th style="width:11%;">Tasa / Total Bs</th>
+              <th style="width:8%;">Estado</th>
+              <th class="no-print" style="width:10%;">Evid. / Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyReporte"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>ShalomJair Engineering System</strong> · Ing. Jairo Carreño<br>
+  <span>Derechos de Propiedad Intelectual Reservados</span> · Arquitectura y software desarrollados para Riveras del Delta C.A.
+</footer>
+
+<script>
+  const LOGO_DRIVE_FILE_ID = '10YgPiKlRz9zoYrWs6sqa5q0WS5s6fHlF';
+  const LOGO_DATA_URI = '';
+
+  const DECO_LEFT_DRIVE_URL  = 'https://drive.google.com/file/d/1REckeBYAxP038nciBIoISOUSOdLVwDdv/view?usp=drive_link';
+  const DECO_RIGHT_DRIVE_URL = 'https://drive.google.com/file/d/1h-TmgQKnlinJAJGMQRgZHWDTgiDsH4QV/view?usp=drive_link';
+
+  const ONGS_BASE = ['UNICEF', 'IMC', 'FEDERACIÓN LUTERANA', 'WORLD VISION'];
+  const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+  const MAX_BASE64_CHARS = 3500000;
+  const evidenciasListas = { salida: [], cierre: [] };
+  let TASA_BCV_ACTUAL = 0;
+
+  window.onload = function() {
+    aplicarLogo();
+    aplicarDecoracionLateral();
+    setModalidad('FLUVIAL');
+    capturarGPS('gps');
+    capturarGPS('gpsCierre');
+    cargarTasaBCV();
+    google.script.run.withSuccessHandler(cargarCatalogos).obtenerCatalogos();
+    refrescarEstadoFlota();
+  };
+
+  function extraerDriveId(url) {
+    const txt = String(url || '').trim();
+    if (!txt) return '';
+    const m1 = txt.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (m1 && m1[1]) return m1[1];
+    const m2 = txt.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return (m2 && m2[1]) ? m2[1] : '';
+  }
+
+  function aplicarDecoracionLateral() {
+    const configs = [
+      { el: document.getElementById('decoLeft'),  url: DECO_LEFT_DRIVE_URL },
+      { el: document.getElementById('decoRight'), url: DECO_RIGHT_DRIVE_URL }
+    ];
+    configs.forEach(cfg => {
+      if (!cfg.el) return;
+      const id = extraerDriveId(cfg.url);
+      if (!id) return;
+      const candidates = [
+        `https://lh3.googleusercontent.com/d/${id}`,
+        `https://drive.google.com/uc?export=view&id=${id}`
+      ];
+      let idx = 0;
+      const probar = () => {
+        if (idx >= candidates.length) return;
+        const testImg = new Image();
+        testImg.onload = () => { cfg.el.style.backgroundImage = `url('${testImg.src}')`; };
+        testImg.onerror = () => { idx++; probar(); };
+        testImg.src = candidates[idx];
+      };
+      probar();
+    });
+  }
+
+  function fmtBs(n) {
+    return Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs';
+  }
+
+  function cargarTasaBCV() {
+    google.script.run.withSuccessHandler(res => {
+      if (!res || !res.ok) return;
+      TASA_BCV_ACTUAL = Number(res.tasa) || 0;
+      document.getElementById('visorTasa').textContent = `💵 BCV: ${TASA_BCV_ACTUAL.toFixed(2)} Bs`;
+      document.getElementById('lblTasaBcv').textContent = TASA_BCV_ACTUAL.toFixed(4);
+      document.getElementById('lblFuenteTasa').textContent = `(${res.fuente})`;
+      recalcularMontos();
+    }).obtenerTasaBCV(false);
+  }
+
+  function editarTasaManual() {
+    const entrada = prompt('Ingrese la tasa oficial BCV del día (Bs por 1 USD):', TASA_BCV_ACTUAL || '');
+    if (entrada === null) return;
+    const val = Number(String(entrada).replace(',', '.'));
+    if (!val || val <= 0) { alert('Tasa inválida.'); return; }
+    google.script.run.withSuccessHandler(res => {
+      if (!res || !res.ok) { alert((res && res.mensaje) || 'Error al guardar tasa'); return; }
+      TASA_BCV_ACTUAL = Number(res.tasa) || 0;
+      document.getElementById('visorTasa').textContent = `💵 BCV: ${TASA_BCV_ACTUAL.toFixed(2)} Bs`;
+      document.getElementById('lblTasaBcv').textContent = TASA_BCV_ACTUAL.toFixed(4);
+      document.getElementById('lblFuenteTasa').textContent = `(${res.fuente})`;
+      recalcularMontos();
+    }).guardarTasaManualBCV(val);
+  }
+
+  function recalcularMontos() {
+    const totalUsd = Number(document.getElementById('montoUsd').value) || 0;
+    const totalBs = totalUsd * TASA_BCV_ACTUAL;
+    document.getElementById('lblTotalBs').textContent = fmtBs(totalBs);
+  }
+
+  function aplicarLogo() {
+    const img = document.getElementById('logoImg');
+    const fb = document.getElementById('logoFallback');
+    const candidates = [
+      LOGO_DATA_URI,
+      LOGO_DRIVE_FILE_ID ? `https://lh3.googleusercontent.com/d/${LOGO_DRIVE_FILE_ID}` : '',
+      LOGO_DRIVE_FILE_ID ? `https://drive.google.com/uc?export=view&id=${LOGO_DRIVE_FILE_ID}` : ''
+    ].filter(Boolean);
+    if (!candidates.length) return;
+
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= candidates.length) return;
+      img.src = candidates[idx++];
+    };
+    img.onload = () => { img.style.display = 'block'; fb.style.display = 'none'; };
+    img.onerror = tryNext;
+    tryNext();
+  }
+
+  async function prepararEvidencias(tipo) {
+    const input = document.getElementById(tipo === 'salida' ? 'evidSalida' : 'evidCierre');
+    const preview = document.getElementById(tipo === 'salida' ? 'previewSalida' : 'previewCierre');
+    const files = Array.from(input.files || []);
+    const procesados = [];
+
+    for (const file of files) {
+      if (file.type.startsWith('video/')) {
+        if (file.size > MAX_VIDEO_BYTES) {
+          alert(`El video "${file.name}" supera 20 MB. Grabe un clip más corto o baje resolución.`);
+          continue;
+        }
+        const base64 = await leerArchivoBase64(file);
+        if (!base64) continue;
+        if (base64.length > MAX_BASE64_CHARS) {
+          alert(`El video "${file.name}" es demasiado pesado para enviarse de una sola vez. Intente con un clip más corto.`);
+          continue;
+        }
+        procesados.push({ nombre: file.name, mimeType: file.type, base64 });
+      } else if (file.type.startsWith('image/')) {
+        const comprimida = await comprimirImagen(file, 960, 0.6);
+        if (!comprimida.base64) continue;
+        procesados.push(comprimida);
+      }
+    }
+
+    evidenciasListas[tipo] = procesados;
+    preview.innerHTML = procesados.map(p => `<span class="media-chip">📎 ${p.nombre}</span>`).join('');
+  }
+
+  function leerArchivoBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parts = String(reader.result || '').split(',');
+        resolve(parts.length > 1 ? parts[1] : '');
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function comprimirImagen(file, maxDim, calidad) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', calidad);
+        const parts = String(dataUrl || '').split(',');
+        resolve({
+          nombre: file.name.replace(/\.[^.]+$/, '.jpg'),
+          mimeType: 'image/jpeg',
+          base64: parts.length > 1 ? parts[1] : ''
+        });
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  function cambiarTab(tab) {
+    const esZarpe = tab === 'ZARPE';
+    const esCierre = tab === 'CIERRE';
+    const esReporte = tab === 'REPORTE';
+
+    document.getElementById('tabZarpe').classList.toggle('active', esZarpe);
+    document.getElementById('tabCierre').classList.toggle('active', esCierre);
+    document.getElementById('tabReporte').classList.toggle('active', esReporte);
+
+    document.getElementById('vistaZarpe').classList.toggle('hidden', !esZarpe);
+    document.getElementById('vistaCierre').classList.toggle('hidden', !esCierre);
+    document.getElementById('vistaReporte').classList.toggle('hidden', !esReporte);
+
+    if (esCierre) { capturarGPS('gpsCierre'); refrescarEstadoFlota(); }
+    if (esReporte) {
+      const inputMes = document.getElementById('filtroMes');
+      if (!inputMes.value) {
+        const hoy = new Date();
+        inputMes.value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+      }
+      sincronizarFiltroOng();
+      cargarReporte();
+    }
+  }
+
+  function sincronizarFiltroOng() {
+    const selOrigen = document.getElementById('ong');
+    const selDestino = document.getElementById('filtroOng');
+    const actual = selDestino.value || 'TODAS';
+    const opciones = [...selOrigen.options].map(o => o.value).filter(v => v && v !== 'OTROS');
+    selDestino.innerHTML = '<option value="TODAS">TODAS</option>' +
+      [...new Set(opciones)].map(o => `<option value="${o}">${o}</option>`).join('');
+    selDestino.value = [...selDestino.options].some(o => o.value === actual) ? actual : 'TODAS';
+  }
+
+  function cargarReporte() {
+    const mes = document.getElementById('filtroMes').value;
+    const ong = document.getElementById('filtroOng').value;
+    document.getElementById('fechaEmisionReporte').textContent =
+      `Emitido: ${new Date().toLocaleString('es-VE')} · Período: ${mes || 'TODOS'} · ONG: ${ong}`;
+    document.getElementById('resumenReporte').textContent = 'Calculando consolidado...';
+
+    google.script.run.withSuccessHandler(res => {
+      document.getElementById('resumenReporte').innerHTML =
+        `Total servicios: <b>${res.total}</b> · Fluviales: <b>${res.fluvial}</b> · Terrestres: <b>${res.terrestre}</b> · Días activos: <b>${res.diasActivos}</b><br>` +
+        `Total USD: <b>$${Number(res.totalUsd || 0).toFixed(2)}</b> · Total Bs: <b>${fmtBs(res.totalBs)}</b>`;
+      const tbody = document.getElementById('tbodyReporte');
+      if (!res.filas.length) {
+        tbody.innerHTML = '<tr><td colspan="9">Sin registros para el filtro seleccionado.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = res.filas.map(f => {
+        const linksHtml = (f.evidencias || '')
+          .split('|')
+          .map(u => u.trim())
+          .filter(Boolean)
+          .map((u, i) => `<a href="${u}" target="_blank" rel="noopener">Ev.${i + 1}</a>`)
+          .join(' ') || 'Sin evid.';
+        return `
+          <tr>
+            <td><b>${f.folio}</b><br><small>${f.fecha}</small></td>
+            <td><b>${f.ong}</b><br><small>${f.modalidad}</small></td>
+            <td>${f.unidad || '-'}</td>
+            <td>${f.responsable}<br><small>${f.cedula || ''} ${f.telefono || ''}</small></td>
+            <td><b>Destino: ${f.destino || '-'}</b><br><small>Origen: ${f.origen || '-'}</small><br><small>${f.pax}</small></td>
+            <td><b>$${Number(f.montoUsd || 0).toFixed(2)}</b></td>
+            <td><small>Tasa: ${Number(f.tasaBcv || 0).toFixed(2)}</small><br><b>${fmtBs(f.totalBs)}</b></td>
+            <td>${f.estado}</td>
+            <td class="no-print">
+              <div>${linksHtml}</div>
+              <button type="button" class="btn-delete-row" style="margin-top:4px;" onclick="confirmarEliminarFolio('${f.folio}')">Borrar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }).obtenerReporteONG(mes, ong);
+  }
+
+  function confirmarEliminarFolio(folio) {
+    if (!folio) return;
+    const ok1 = confirm(`¿Seguro que deseas eliminar el registro ${folio} de la hoja de viajes? Esta acción quedará asentada en Bitacora_Audit.`);
+    if (!ok1) return;
+
+    const borrarDrive = confirm(`¿Deseas enviar también a la papelera de Google Drive las evidencias adjuntas de ${folio} para liberar espacio?`);
+
+    google.script.run
+      .withFailureHandler(err => {
+        mostrarToast(`<strong>❌ Error al eliminar</strong><br>${(err && err.message) || 'No se pudo completar la operación.'}`);
+      })
+      .withSuccessHandler(res => {
+        if (!res || !res.ok) {
+          mostrarToast(`<strong>⚠️ ${(res && res.mensaje) || 'No se pudo eliminar el folio.'}</strong>`);
+          return;
+        }
+        mostrarToast(`<strong>🗑️ ${res.mensaje}</strong>`);
+        refrescarEstadoFlota();
+        cargarReporte();
+      })
+      .eliminarViajePorFolio(folio, borrarDrive);
+  }
+
+  function refrescarEstadoFlota() {
+    google.script.run.withSuccessHandler(data => {
+      document.getElementById('kpiEnRuta').textContent = data.enRutaCount || 0;
+      document.getElementById('kpiCerrados').textContent = data.completadosCount || 0;
+
+      const cont = document.getElementById('listaActivos');
+      const activos = data.activos || [];
+      if (!activos.length) {
+        cont.innerHTML = '<small style="color:#5C6B6C;">No hay viajes pendientes de cierre.</small>';
+        return;
+      }
+      cont.innerHTML = activos.map(a => `
+        <div class="activo-item" onclick="seleccionarFolio('${a.folio}')">
+          <div class="activo-meta">
+            <strong>${a.folio} · ${a.ong}</strong>
+            <small>${a.modalidad} | ${a.unidad}${a.placa ? ' (' + a.placa + ')' : ''} → ${a.destino}</small>
+            <small>Resp: ${a.responsable}</small>
+          </div>
+          <span style="color:var(--primary);font-weight:800;font-size:0.8rem;">Cerrar</span>
+        </div>
+      `).join('');
+    }).obtenerResumenYActivos();
+  }
+
+  function seleccionarFolio(folio) {
+    document.getElementById('folioCierre').value = folio;
+    document.getElementById('folioCierre').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function cargarCatalogos(data) {
+    const combinadas = [...new Set([...ONGS_BASE, ...(data.ongs || [])])];
+    const selOng = document.getElementById('ong');
+    selOng.innerHTML = '<option value="">-- Seleccione ONG --</option>';
+    combinadas.forEach(o => selOng.innerHTML += `<option value="${o}">${o}</option>`);
+    selOng.innerHTML += '<option value="OTROS">OTROS (Registrar nueva)</option>';
+
+    const unidades = data.unidades || [];
+    const dlLanchas = document.getElementById('listaLanchas');
+    dlLanchas.innerHTML = '';
+    unidades.filter(u => u.tipo === 'FLUVIAL').forEach(u => dlLanchas.innerHTML += `<option value="${u.nombre}">`);
+
+    const dlVehiculos = document.getElementById('listaVehiculos');
+    dlVehiculos.innerHTML = '';
+    unidades.filter(u => u.tipo === 'TERRESTRE').forEach(u => dlVehiculos.innerHTML += `<option value="${u.nombre}">`);
+
+    toggleONGExtra();
+    sincronizarFiltroOng();
+  }
+
+  function toggleONGExtra() {
+    const ong = document.getElementById('ong').value;
+    const wrap = document.getElementById('ongExtraWrap');
+    const input = document.getElementById('ongOtra');
+    const esOtro = ong === 'OTROS';
+    wrap.classList.toggle('hidden', !esOtro);
+    input.required = esOtro;
+    if (!esOtro) input.value = '';
+  }
+
+  function setModalidad(mod) {
+    document.getElementById('modalidad').value = mod;
+    const esTerrestre = mod === 'TERRESTRE';
+
+    document.getElementById('btnFluvial').classList.toggle('active', !esTerrestre);
+    document.getElementById('btnTerrestre').classList.toggle('active', esTerrestre);
+    document.getElementById('bloque2Titulo').textContent = esTerrestre
+      ? '2. Datos Terrestres (Chofer, Vehículo y Placa)'
+      : '2. Datos Fluviales (Lancha, Matrícula y Logista)';
+
+    document.getElementById('fluvialFields').classList.toggle('hidden', esTerrestre);
+    document.getElementById('terrestreFields').classList.toggle('hidden', !esTerrestre);
+
+    document.getElementById('nombreLancha').required = !esTerrestre;
+    document.getElementById('matriculaLancha').required = !esTerrestre;
+    document.getElementById('nombreLogista').required = !esTerrestre;
+    document.getElementById('cedulaLogista').required = !esTerrestre;
+    document.getElementById('telefonoFluvial').required = !esTerrestre;
+
+    document.getElementById('choferTerrestre').required = esTerrestre;
+    document.getElementById('modeloVehiculo').required = esTerrestre;
+    document.getElementById('placaVehiculo').required = esTerrestre;
+    document.getElementById('telefonoTerrestre').required = esTerrestre;
+  }
+
+  function capturarGPS(targetId) {
+    const textEl = document.getElementById(targetId === 'gps' ? 'gpsTexto' : 'gpsCierreTexto');
+    if (!navigator.geolocation) { textEl.textContent = 'GPS no soportado'; return; }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const coords = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+        document.getElementById(targetId).value = coords;
+        textEl.textContent = `📍 GPS fijado: ${coords}`;
+      },
+      () => { textEl.textContent = '⚠️ Active el GPS del teléfono'; }
+    );
+  }
+
+  function validarPlacaVE(placa) {
+    const limpia = placa.replace(/[\s-]/g, '').toUpperCase();
+    return /^[A-Z0-9]{5,8}$/.test(limpia) && /[A-Z]/.test(limpia) && /[0-9]/.test(limpia);
+  }
+
+  function mostrarToast(html) {
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    toast.innerHTML = html;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('viajeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const modalidad = document.getElementById('modalidad').value;
+    const placa = document.getElementById('placaVehiculo').value.trim().toUpperCase();
+
+    if (modalidad === 'TERRESTRE' && !validarPlacaVE(placa)) {
+      alert('Ingrese una placa venezolana válida con letras y números (ej: AB123CD o ABC-12D).');
+      return;
+    }
+
+    const btn = document.getElementById('btnEnviar');
+    const textoOriginal = 'Registrar Zarpe / Salida';
+    btn.disabled = true;
+    btn.textContent = 'Subiendo evidencias y guardando...';
+
+    const montoUsd = Number(document.getElementById('montoUsd').value) || 0;
+    const totalBs = Number((montoUsd * TASA_BCV_ACTUAL).toFixed(2));
+
+    const payload = {
+      ong: document.getElementById('ong').value,
+      ongOtra: document.getElementById('ongOtra').value,
+      modalidad,
+      nombreLancha: document.getElementById('nombreLancha').value,
+      matriculaLancha: document.getElementById('matriculaLancha').value.trim().toUpperCase(),
+      nombreLogista: document.getElementById('nombreLogista').value,
+      cedulaLogista: document.getElementById('cedulaLogista').value,
+      choferTerrestre: document.getElementById('choferTerrestre').value,
+      modeloVehiculo: document.getElementById('modeloVehiculo').value,
+      placaVehiculo: placa,
+      telefono: modalidad === 'TERRESTRE'
+        ? document.getElementById('telefonoTerrestre').value
+        : document.getElementById('telefonoFluvial').value,
+      origen: document.getElementById('origen').value,
+      destino: document.getElementById('destino').value,
+      paxCarga: document.getElementById('paxCarga').value,
+      novedad: document.getElementById('novedad').value,
+      gps: document.getElementById('gps').value,
+      evidencias: evidenciasListas.salida,
+      montoUsd,
+      tasaBcv: TASA_BCV_ACTUAL,
+      totalBs
+    };
+
+    const timer = setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = textoOriginal;
+      mostrarToast('<strong>⏱️ Tiempo agotado</strong><br>Revise la pestaña Ejecuciones en Apps Script o intente con menos/menor evidencia.');
+    }, 45000);
+
+    google.script.run
+      .withFailureHandler(err => {
+        clearTimeout(timer);
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+        mostrarToast(`<strong>❌ Error al guardar</strong><br>${(err && err.message) || 'Revise permisos de Drive/Sheets o consola.'}`);
+      })
+      .withSuccessHandler(res => {
+        clearTimeout(timer);
+        if (!res || !res.ok) {
+          btn.disabled = false;
+          btn.textContent = textoOriginal;
+          mostrarToast(`<strong>⚠️ No se pudo registrar</strong><br>${(res && res.mensaje) || 'Respuesta vacía del servidor.'}`);
+          return;
+        }
+        mostrarToast(`<strong>✅ Zarpe registrado</strong><br>Folio: <b>${res.folio}</b> · Evidencias Drive: <b>${res.evidenciasSubidas || 0}</b><br>Hora servidor: ${res.hora}`);
+        document.getElementById('viajeForm').reset();
+        evidenciasListas.salida = [];
+        document.getElementById('previewSalida').innerHTML = '';
+        recalcularMontos();
+        setModalidad('FLUVIAL');
+        toggleONGExtra();
+        capturarGPS('gps');
+        refrescarEstadoFlota();
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+      })
+      .registrarViaje(payload);
+  });
+
+  document.getElementById('cierreForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnCerrar');
+    const textoOriginal = 'Confirmar Llegada / Cerrar Folio';
+    btn.disabled = true;
+    btn.textContent = 'Subiendo evidencias y cerrando...';
+
+    const payload = {
+      folio: document.getElementById('folioCierre').value.trim().toUpperCase(),
+      estado: document.getElementById('estadoCierre').value,
+      obsCierre: document.getElementById('obsCierre').value,
+      gps: document.getElementById('gpsCierre').value,
+      evidencias: evidenciasListas.cierre
+    };
+
+    const timer = setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = textoOriginal;
+      mostrarToast('<strong>⏱️ Tiempo agotado</strong><br>Revise la pestaña Ejecuciones en Apps Script o intente con menos/menor evidencia.');
+    }, 45000);
+
+    google.script.run
+      .withFailureHandler(err => {
+        clearTimeout(timer);
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+        mostrarToast(`<strong>❌ Error al cerrar</strong><br>${(err && err.message) || 'Revise permisos de Drive/Sheets o consola.'}`);
+      })
+      .withSuccessHandler(res => {
+        clearTimeout(timer);
+        if (!res || !res.ok) {
+          mostrarToast(`<strong>⚠️ ${(res && res.mensaje) || 'No se pudo cerrar el folio.'}</strong>`);
+        } else {
+          mostrarToast(`<strong>🏁 Viaje ${res.estado}</strong><br>Folio: <b>${res.folio}</b> · Evidencias cierre: <b>${res.evidenciasSubidas || 0}</b><br>Llegada servidor: ${res.hora}`);
+          document.getElementById('cierreForm').reset();
+          evidenciasListas.cierre = [];
+          document.getElementById('previewCierre').innerHTML = '';
+          capturarGPS('gpsCierre');
+          refrescarEstadoFlota();
+        }
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+      })
+      .cerrarViaje(payload);
+  });
+</script>
+</body>
+</html>

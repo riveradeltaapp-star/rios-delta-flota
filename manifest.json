@@ -1,0 +1,25 @@
+{
+  "name": "Riveras del Delta C.A. - Flota",
+  "short_name": "Riveras Delta",
+  "description": "Trazabilidad fluvial y terrestre, GPS, evidencias y reportes ONG.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6F6",
+  "theme_color": "#022326",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

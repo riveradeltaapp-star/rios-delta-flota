@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#022326">
+  <title>Riveras del Delta C.A. — App</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #022326; overflow: hidden; font-family: system-ui, sans-serif; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; background: #F4F6F6; }
+  </style>
+</head>
+<body>
+  <iframe
+    src="https://script.google.com/macros/s/AKfycbzuC4jIB8_QVOs76YEoU8yjmk1Mu8PKFaOt6g4N0aLhGn3sX9XlV93PWQUFwuDKt-x_VQ/exec"
+    allow="geolocation *; camera *; microphone *"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
